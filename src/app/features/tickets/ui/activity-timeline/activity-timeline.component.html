@@ -1,15 +1,13 @@
-<section class="timeline">
-  <header>
-    <span>Audit trail</span>
-    <h2>Activity timeline</h2>
-  </header>
-  <ol>
-    <li *ngFor="let item of items" [ngClass]="'tone-' + item.tone">
-      <span class="timeline__icon"><mat-icon>{{ item.icon }}</mat-icon></span>
+<section class="timeline" aria-label="Ticket history">
+  <p class="timeline__empty" *ngIf="items.length === 0">Nothing has happened on this ticket yet.</p>
+
+  <ol *ngIf="items.length">
+    <li *ngFor="let item of items" [ngClass]="'tone-' + look(item.action).tone">
+      <span class="timeline__icon"><mat-icon aria-hidden="true">{{ look(item.action).icon }}</mat-icon></span>
       <div>
-        <strong>{{ item.title }}</strong>
+        <strong>{{ item.action }}</strong>
         <p>{{ item.description }}</p>
-        <small>{{ item.timestamp }}</small>
+        <small>{{ item.userName }} &middot; {{ item.createdAt | date: 'd MMM y, h:mm a' }}</small>
       </div>
     </li>
   </ol>

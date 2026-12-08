@@ -1,0 +1,89 @@
+:host {
+  display: block;
+}
+
+.create-page {
+  margin: 0 auto;
+  max-width: 760px;
+}
+
+.create-page__crumbs {
+  align-items: center;
+  color: var(--text3);
+  display: flex;
+  font-size: 12px;
+  font-weight: 700;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+
+.create-page__crumbs a {
+  color: var(--text2);
+  text-decoration: none;
+}
+
+.create-page__crumbs mat-icon {
+  font-size: 15px;
+  height: 15px;
+  width: 15px;
+}
+
+.create-card {
+  background: var(--surface);
+  border: 0.5px solid var(--border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-sm);
+  display: grid;
+  gap: 6px;
+  padding: 24px;
+}
+
+.create-card h1 {
+  font-size: 22px;
+  font-weight: 650;
+  margin: 0;
+}
+
+.create-card__intro {
+  color: var(--text2);
+  font-size: 13.5px;
+  margin: 0 0 12px;
+}
+
+.create-card__row {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: 1fr 1fr;
+}
+
+.create-card__note {
+  color: var(--text3);
+  font-size: 12.5px;
+  margin: 0;
+}
+
+.create-card__error {
+  background: var(--red-bg);
+  border-radius: var(--radius-md);
+  color: var(--red-text);
+  font-size: 13px;
+  margin: 6px 0 0;
+  padding: 9px 12px;
+}
+
+.create-card__actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 10px;
+}
+
+@media (max-width: 600px) {
+  .create-card {
+    padding: 16px;
+  }
+
+  .create-card__row {
+    grid-template-columns: 1fr;
+  }
+}

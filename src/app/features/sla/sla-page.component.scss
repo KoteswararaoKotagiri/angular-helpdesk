@@ -94,3 +94,4 @@
 @media (max-width: 900px) {
   .metrics { grid-template-columns: repeat(2, 1fr); }
 }
+.ticket-cell a { color: var(--accent); text-decoration: none; }

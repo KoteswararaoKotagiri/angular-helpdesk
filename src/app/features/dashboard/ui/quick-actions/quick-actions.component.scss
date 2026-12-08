@@ -72,3 +72,5 @@ small {
 .tone-purple > span,
 .tone-accent > span { background: var(--accent-light); color: var(--accent-text); }
 .tone-neutral > span { background: var(--surface2); color: var(--text2); }
+/* The shortcuts are links. */
+a.quick-action { text-decoration: none; }

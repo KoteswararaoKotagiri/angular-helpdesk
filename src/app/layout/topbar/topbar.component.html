@@ -23,14 +23,13 @@
 
     <div>
       <div class="topbar-title">{{ pageTitle$ | async }}</div>
-      <div class="breadcrumb">HelpDesk Pro / {{ pageTitle$ | async }}</div>
+      <div class="breadcrumb">{{ appName }} / {{ pageTitle$ | async }}</div>
     </div>
   </div>
 
-  <label class="search-wrap" aria-label="Search tickets, users, or departments">
+  <label class="search-wrap" aria-label="Search tickets">
     <mat-icon aria-hidden="true">search</mat-icon>
-    <input type="search" placeholder="Search tickets, users..." />
-    <span class="kbd">Ctrl K</span>
+    <input #searchInput type="search" placeholder="Search tickets and press Enter" (keydown.enter)="searchTickets(searchInput)" />
   </label>
 
   <div class="topbar-actions">
@@ -62,14 +61,15 @@
 
     <span class="divider-v" aria-hidden="true"></span>
 
-    <button class="avatar-button" mat-button type="button" [matMenuTriggerFor]="profileMenu">
-      <span class="avatar">KR</span>
+    <button class="avatar-button" mat-button type="button" aria-label="Account menu" [matMenuTriggerFor]="profileMenu">
+      <span class="avatar">{{ userInitials$ | async }}</span>
     </button>
+
     <mat-menu #profileMenu="matMenu">
-      <button mat-menu-item type="button">
+      <a mat-menu-item routerLink="/profile">
         <mat-icon>person</mat-icon>
-        <span>Profile</span>
-      </button>
+        <span>My profile</span>
+      </a>
       <button mat-menu-item type="button" (click)="logout()">
         <mat-icon>logout</mat-icon>
         <span>Sign out</span>

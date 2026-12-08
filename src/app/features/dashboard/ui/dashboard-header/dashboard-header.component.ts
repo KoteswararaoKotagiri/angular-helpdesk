@@ -1,20 +1,18 @@
 import { Component, Input } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { MatMenuModule } from '@angular/material/menu';
-import { MatTooltipModule } from '@angular/material/tooltip';
-import { DashboardFilter } from '../../models/dashboard.models';
+import { RouterLink } from '@angular/router';
 
+// Top of the dashboard: greeting, today's date and the main shortcut.
+// Extra buttons (for example Refresh) can be placed inside the tag.
 @Component({
   selector: 'app-dashboard-header',
   standalone: true,
-  imports: [CommonModule, MatButtonModule, MatIconModule, MatMenuModule, MatTooltipModule],
+  imports: [RouterLink, MatButtonModule, MatIconModule],
   templateUrl: './dashboard-header.component.html',
   styleUrl: './dashboard-header.component.scss'
 })
 export class DashboardHeaderComponent {
-  @Input() title = 'Good morning, Koteswar';
+  @Input() title = '';
   @Input() subtitle = '';
-  @Input() filters: DashboardFilter[] = [];
 }

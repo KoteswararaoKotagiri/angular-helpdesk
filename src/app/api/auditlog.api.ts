@@ -22,4 +22,11 @@ export class AuditLogApi {
       .get<PagedResult<AuditLogItem>>(this.baseUrl, { params })
       .pipe(catchError((error: unknown) => throwError(() => toApiError(error))));
   }
+
+  // The action names found in the log, for the filter dropdown.
+  getActions(): Observable<string[]> {
+    return this.http
+      .get<string[]>(`${this.baseUrl}/actions`)
+      .pipe(catchError((error: unknown) => throwError(() => toApiError(error))));
+  }
 }

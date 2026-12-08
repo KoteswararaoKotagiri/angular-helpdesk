@@ -1,25 +1,23 @@
 <section class="thread" aria-label="Ticket conversation">
-  <app-conversation-toolbar [count]="items.length" [participants]="activeParticipants" />
+  <app-message-composer
+    *ngIf="canReply; else closed"
+    [canAddInternalNote]="canAddInternalNote"
+    [authorName]="authorName"
+    [busy]="busy"
+    (submitted)="commentSubmitted.emit($event)"
+  />
 
-  <app-message-composer (submitted)="commentSubmitted.emit($event)" />
+  <ng-template #closed>
+    <p class="thread__notice"><mat-icon aria-hidden="true">lock</mat-icon>This ticket is closed. No more comments can be added.</p>
+  </ng-template>
 
-  <div class="thread__presence">
-    <app-typing-indicator names="Priya and Vijay" />
-    <span class="thread__unread"><mat-icon>fiber_manual_record</mat-icon>2 unread updates</span>
-  </div>
+  <p class="thread__notice" *ngIf="comments.length === 0">No comments yet.</p>
 
-  <div class="thread__items">
-    <ng-container *ngFor="let item of items">
-      <article *ngIf="item.type === 'activity'; else conversationMessage" class="activity-message">
-        <mat-icon>auto_awesome</mat-icon>
-        <span>{{ item.body }}</span>
-        <small>{{ item.timestamp }}</small>
-      </article>
-      <ng-template #conversationMessage>
-        <app-internal-note-card *ngIf="item.type === 'internal'; else publicComment" [item]="item" />
-      </ng-template>
+  <div class="thread__items" *ngIf="comments.length">
+    <ng-container *ngFor="let comment of comments">
+      <app-internal-note-card *ngIf="comment.isInternal; else publicComment" [comment]="comment" />
       <ng-template #publicComment>
-        <app-comment-card [item]="item" />
+        <app-comment-card [comment]="comment" />
       </ng-template>
     </ng-container>
   </div>

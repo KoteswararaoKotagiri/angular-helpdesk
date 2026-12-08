@@ -49,7 +49,6 @@
 
 .donut-chart__visual {
   align-items: center;
-  background: conic-gradient(#e24b4a 0 17%, #ba7517 17% 47%, #185fa5 47% 87%, #3b6d11 87% 100%);
   border-radius: 50%;
   display: flex;
   height: 122px;
@@ -168,3 +167,4 @@
     grid-template-columns: 1fr;
   }
 }
+.chart-widget__empty { color: var(--text3); font-size: 13px; margin: 0; }

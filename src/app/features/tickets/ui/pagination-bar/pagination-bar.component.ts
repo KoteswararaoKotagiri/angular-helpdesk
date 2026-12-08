@@ -11,7 +11,7 @@ import { MatIconModule } from '@angular/material/icon';
   styleUrl: './pagination-bar.component.scss'
 })
 export class PaginationBarComponent {
-  @Input() label = 'Showing 1-8 of 47 tickets';
+  @Input() label = '';
   @Input() pageNumber = 1;
   @Input() totalPages = 1;
   @Output() pageChanged = new EventEmitter<number>();

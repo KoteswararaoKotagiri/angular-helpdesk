@@ -59,3 +59,9 @@
 @media (max-width: 720px) {
   .settings-grid { grid-template-columns: 1fr; }
 }
+.settings-loading { display: flex; justify-content: center; padding: 40px; }
+.notice--off { background: var(--amber-bg); color: var(--amber-text); }
+.notice--error { background: var(--red-bg); color: var(--red-text); }
+.card button { margin-top: 4px; }
+.test-result { color: var(--green-text); font-size: 12.5px; margin: 10px 0 0; }
+.test-result--bad { color: var(--red-text); }

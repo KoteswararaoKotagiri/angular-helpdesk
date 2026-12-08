@@ -7,6 +7,12 @@ export const TICKETS_ROUTES: Routes = [
       import('./pages/ticket-list-page/ticket-list-page.component').then((m) => m.TicketListPageComponent)
   },
   {
+    // Must come before ':ticketId', or "new" would be read as a ticket id.
+    path: 'new',
+    loadComponent: () =>
+      import('./pages/ticket-create-page/ticket-create-page.component').then((m) => m.TicketCreatePageComponent)
+  },
+  {
     path: ':ticketId',
     loadComponent: () =>
       import('./pages/ticket-details-page/ticket-details-page.component').then((m) => m.TicketDetailsPageComponent)

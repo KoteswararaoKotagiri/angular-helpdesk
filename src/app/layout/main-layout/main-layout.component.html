@@ -19,7 +19,7 @@
 
   <main class="main">
     <app-topbar
-      [hasUnreadNotifications]="true"
+      [hasUnreadNotifications]="(hasUnreadNotifications$ | async) ?? false"
       (sidebarToggle)="toggleSidebar()"
       (mobileMenuOpen)="openMobileSidebar()"
       (notificationsToggle)="toggleNotifications()"

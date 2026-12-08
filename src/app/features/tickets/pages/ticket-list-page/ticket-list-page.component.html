@@ -1,26 +1,33 @@
 <section class="ticket-list-page">
   <app-ticket-toolbar [metrics]="metrics" [search]="search" (searchChange)="onSearchChange($event)" (refreshed)="refresh()" />
+
   <app-filter-bar
-    [filters]="filters"
     [statuses]="statuses"
     [priorities]="priorities"
-    [departments]="departments"
+    [selectedStatusId]="selectedStatusId"
+    [selectedPriorityId]="selectedPriorityId"
+    [scope]="scope"
+    [showScope]="isStaff"
     (statusSelected)="onStatusSelected($event)"
     (prioritySelected)="onPrioritySelected($event)"
-    (departmentSelected)="onDepartmentSelected($event)"
+    (scopeSelected)="onScopeSelected($event)"
     (resetSelected)="resetFilters()"
   />
-  <app-bulk-actions [selectedCount]="selectedCount" />
 
-  <ng-container *ngIf="!isLoading; else loading">
-    <app-ticket-empty-state *ngIf="showEmptyState; else ticketTable" />
-    <ng-template #ticketTable>
+  <app-ticket-loading-state *ngIf="isLoading" [rows]="6" />
+
+  <div class="list-error" role="alert" *ngIf="!isLoading && error">
+    <mat-icon>error_outline</mat-icon>
+    <span>{{ error }}</span>
+    <button mat-flat-button color="primary" type="button" (click)="refresh()">Try again</button>
+  </div>
+
+  <ng-container *ngIf="!isLoading && !error">
+    <app-ticket-empty-state *ngIf="tickets.length === 0" [filtered]="hasFilters" (cleared)="resetFilters()" />
+
+    <ng-container *ngIf="tickets.length > 0">
       <app-ticket-table [tickets]="tickets" />
       <app-pagination-bar [label]="paginationLabel" [pageNumber]="pageNumber" [totalPages]="totalPages" (pageChanged)="changePage($event)" />
-    </ng-template>
+    </ng-container>
   </ng-container>
-
-  <ng-template #loading>
-    <app-ticket-loading-state [rows]="7" />
-  </ng-template>
 </section>

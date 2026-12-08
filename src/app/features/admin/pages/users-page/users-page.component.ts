@@ -11,6 +11,7 @@ import { MatMenuModule } from '@angular/material/menu';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
+import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { Subject, debounceTime, distinctUntilChanged, finalize } from 'rxjs';
 import { MasterApi } from '../../../../api/master.api';
@@ -35,6 +36,7 @@ import { UserEditDialogComponent } from './user-edit-dialog.component';
     MatPaginatorModule,
     MatProgressSpinnerModule,
     MatSelectModule,
+    MatSnackBarModule,
     MatTooltipModule
   ],
   templateUrl: './users-page.component.html',
@@ -44,6 +46,7 @@ export class UsersPageComponent {
   private readonly userApi = inject(UserApi);
   private readonly masterApi = inject(MasterApi);
   private readonly dialog = inject(MatDialog);
+  private readonly snackBar = inject(MatSnackBar);
   private readonly errorHandler = inject(ErrorHandlerService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly searchSubject = new Subject<string>();
@@ -100,12 +103,22 @@ export class UsersPageComponent {
     this.loadUsers();
   }
 
+  add(): void {
+    this.openUserDialog(undefined, 'User added.');
+  }
+
   edit(user: UserListItem): void {
+    this.openUserDialog(user.id, 'Changes saved.');
+  }
+
+  // Without a user id the dialog adds a new user.
+  private openUserDialog(userId: string | undefined, savedMessage: string): void {
     this.dialog
-      .open(UserEditDialogComponent, { data: { userId: user.id }, width: '420px' })
+      .open(UserEditDialogComponent, { data: { userId }, width: '440px' })
       .afterClosed()
       .subscribe((saved) => {
         if (saved) {
+          this.snackBar.open(savedMessage, 'OK', { duration: 3500 });
           this.loadUsers();
         }
       });
@@ -124,7 +137,12 @@ export class UsersPageComponent {
         if (!confirmed) {
           return;
         }
-        const done = { next: () => this.loadUsers(), error: (e: unknown) => (this.error = this.errorHandler.userMessage(e)) };
+        // A refused action (for example switching off your own account) is shown as a message;
+        // the list stays on screen.
+        const done = {
+          next: () => this.loadUsers(),
+          error: (e: unknown) => void this.snackBar.open(this.errorHandler.userMessage(e), 'OK', { duration: 7000 })
+        };
         if (deactivating) {
           this.userApi.deactivateUser(user.id).subscribe(done);
           return;

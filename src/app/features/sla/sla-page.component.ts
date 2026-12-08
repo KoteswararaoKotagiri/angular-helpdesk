@@ -5,10 +5,12 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatTabsModule } from '@angular/material/tabs';
+import { RouterLink } from '@angular/router';
 import { finalize, forkJoin, of, catchError } from 'rxjs';
 import { SlaApi } from '../../api/sla.api';
 import { SlaPerformanceResponse, SlaTicketResponse } from '../../api/dtos';
 import { ErrorHandlerService } from '../../core/services/error-handler.service';
+import { slaView } from '../tickets/models/ticket-list.models';
 
 interface SlaMetric {
   label: string;
@@ -19,7 +21,7 @@ interface SlaMetric {
 @Component({
   selector: 'app-sla-page',
   standalone: true,
-  imports: [CommonModule, MatButtonModule, MatIconModule, MatProgressSpinnerModule, MatTabsModule],
+  imports: [CommonModule, RouterLink, MatButtonModule, MatIconModule, MatProgressSpinnerModule, MatTabsModule],
   templateUrl: './sla-page.component.html',
   styleUrl: './sla-page.component.scss'
 })
@@ -45,18 +47,17 @@ export class SlaPageComponent {
     this.load();
   }
 
-  slaTone(status: string): string {
-    switch (status) {
-      case 'Met':
-      case 'OnTrack':
-        return 'green';
-      case 'AtRisk':
-        return 'amber';
-      case 'Breached':
-        return 'red';
-      default:
-        return 'neutral';
-    }
+  // Wording and colour for the SLA state the server sends: the same as on the ticket screens.
+  private view(ticket: SlaTicketResponse) {
+    return slaView({ slaStatus: ticket.slaStatus, isClosed: !ticket.isOverdue });
+  }
+
+  slaTone(ticket: SlaTicketResponse): string {
+    return this.view(ticket).tone;
+  }
+
+  slaLabel(ticket: SlaTicketResponse): string {
+    return this.view(ticket).label;
   }
 
   formatRemaining(minutes: number): string {

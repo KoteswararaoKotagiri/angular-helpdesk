@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/auth/auth.guard';
 import { roleGuard } from './core/auth/role.guard';
+import { Roles, StaffRoles } from './core/constants';
 
 export const routes: Routes = [
   {
@@ -36,13 +37,13 @@ export const routes: Routes = [
       {
         path: 'sla',
         canActivate: [roleGuard],
-        data: { roles: ['Admin', 'Support Engineer'] },
+        data: { roles: StaffRoles },
         loadComponent: () => import('./features/sla/sla-page.component').then((m) => m.SlaPageComponent)
       },
       {
         path: 'admin',
         canActivate: [roleGuard],
-        data: { roles: ['Admin', 'System Admin'] },
+        data: { roles: [Roles.Admin] },
         loadChildren: () => import('./features/admin/admin.routes').then((m) => m.ADMIN_ROUTES)
       },
       {

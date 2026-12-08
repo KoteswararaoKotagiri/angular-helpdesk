@@ -1,14 +1,21 @@
 <section class="sla" [ngClass]="'tone-' + tone">
   <div class="sla__top">
     <div>
-      <span>SLA health</span>
+      <span>Deadline</span>
       <strong>{{ label }}</strong>
     </div>
-    <mat-icon>timer</mat-icon>
+    <mat-icon aria-hidden="true">timer</mat-icon>
   </div>
-  <mat-progress-bar mode="determinate" [value]="percent"></mat-progress-bar>
-  <div class="sla__grid">
-    <span>First response <strong>{{ firstResponseDue }}</strong></span>
-    <span>Resolution <strong>{{ resolutionDue }}</strong></span>
-  </div>
+
+  <ng-container *ngIf="dueDate">
+    <mat-progress-bar mode="determinate" [value]="percent"></mat-progress-bar>
+
+    <div class="sla__grid">
+      <span>Due <strong>{{ dueDate | date: 'd MMM y, h:mm a' }}</strong></span>
+      <span *ngIf="resolvedOn; else timeUsed">Finished <strong>{{ resolvedOn | date: 'd MMM y, h:mm a' }}</strong></span>
+      <ng-template #timeUsed>
+        <span>Time used <strong>{{ percent | number: '1.0-0' }}%</strong></span>
+      </ng-template>
+    </div>
+  </ng-container>
 </section>

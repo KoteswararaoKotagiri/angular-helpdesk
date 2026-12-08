@@ -1,0 +1,53 @@
+<section class="create-page">
+  <nav class="create-page__crumbs" aria-label="Breadcrumb">
+    <a routerLink="/tickets">Tickets</a>
+    <mat-icon aria-hidden="true">chevron_right</mat-icon>
+    <span>New ticket</span>
+  </nav>
+
+  <form class="create-card" (ngSubmit)="submit()" #form="ngForm">
+    <h1>Raise a ticket</h1>
+    <p class="create-card__intro">Tell the support team what you need help with.</p>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Title</mat-label>
+      <input matInput name="title" [(ngModel)]="title" minlength="3" maxlength="200" placeholder="A short summary of the problem" required />
+      <mat-hint align="end">{{ title.length }} / 200</mat-hint>
+    </mat-form-field>
+
+    <div class="create-card__row">
+      <mat-form-field appearance="outline">
+        <mat-label>Category</mat-label>
+        <mat-select name="categoryId" [(ngModel)]="categoryId" required>
+          <mat-option *ngFor="let category of categories" [value]="category.id">{{ category.name }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Priority</mat-label>
+        <mat-select name="priorityId" [(ngModel)]="priorityId" required>
+          <mat-option *ngFor="let priority of priorities" [value]="priority.id">{{ priority.name }}</mat-option>
+        </mat-select>
+        <mat-hint *ngIf="selectedPriority as priority">Should be resolved within {{ priority.slaHours }} hours.</mat-hint>
+      </mat-form-field>
+    </div>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Description</mat-label>
+      <textarea matInput name="description" [(ngModel)]="description" rows="7" maxlength="4000" placeholder="What happened? What did you expect? Any error message?" required></textarea>
+      <mat-hint align="end">{{ description.length }} / 4000</mat-hint>
+    </mat-form-field>
+
+    <p class="create-card__note">You can add screenshots and other files on the next screen.</p>
+
+    <p class="create-card__error" role="alert" *ngIf="errorMessage">{{ errorMessage }}</p>
+
+    <div class="create-card__actions">
+      <a mat-button routerLink="/tickets">Cancel</a>
+      <button mat-flat-button color="primary" type="submit" [disabled]="form.invalid || isLoading || isSubmitting">
+        <mat-icon>send</mat-icon>
+        {{ isSubmitting ? 'Raising ticket' : 'Raise ticket' }}
+      </button>
+    </div>
+  </form>
+</section>

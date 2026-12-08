@@ -9,18 +9,22 @@ import { MatInputModule } from '@angular/material/input';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
+import { RouterLink } from '@angular/router';
 import { Subject, debounceTime, distinctUntilChanged, finalize } from 'rxjs';
 import { AuditLogApi } from '../../../../api/auditlog.api';
 import { UserApi } from '../../../../api/user.api';
 import { AuditLogItem, UserListItem } from '../../../../api/dtos';
 import { ErrorHandlerService } from '../../../../core/services/error-handler.service';
 
+// Everything that was done to tickets: who, what, when. Newest first.
+// The user and action filters are filled from the API.
 @Component({
   selector: 'app-audit-logs-page',
   standalone: true,
   imports: [
     CommonModule,
     FormsModule,
+    RouterLink,
     MatButtonModule,
     MatFormFieldModule,
     MatIconModule,
@@ -41,7 +45,7 @@ export class AuditLogsPageComponent {
 
   logs: AuditLogItem[] = [];
   users: UserListItem[] = [];
-  readonly entityOptions = ['Ticket', 'User', 'Role', 'Department'];
+  actions: string[] = [];
 
   totalCount = 0;
   pageNumber = 1;
@@ -49,15 +53,12 @@ export class AuditLogsPageComponent {
 
   search = '';
   userId?: string;
-  action = '';
-  entityName?: string;
+  action?: string;
   fromDate = '';
   toDate = '';
 
   isLoading = false;
   error: string | null = null;
-
-  private readonly expanded = new Set<string>();
 
   constructor() {
     this.searchSubject
@@ -68,10 +69,16 @@ export class AuditLogsPageComponent {
         this.load();
       });
 
+    // Filter lists. If one fails the page still works; that filter is just empty.
     this.userApi
-      .getUsers({ pageSize: 100 })
+      .getUsers({ pageSize: 100, sortBy: 'name' })
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((result) => (this.users = result.items));
+      .subscribe({ next: (result) => (this.users = result.items), error: () => undefined });
+
+    this.auditApi
+      .getActions()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({ next: (actions) => (this.actions = actions), error: () => undefined });
 
     this.load();
   }
@@ -91,27 +98,6 @@ export class AuditLogsPageComponent {
     this.load();
   }
 
-  toggle(id: string): void {
-    if (this.expanded.has(id)) {
-      this.expanded.delete(id);
-    } else {
-      this.expanded.add(id);
-    }
-  }
-
-  isExpanded(id: string): boolean {
-    return this.expanded.has(id);
-  }
-
-  actionTone(action: string): string {
-    const value = action.toLowerCase();
-    if (value.includes('delete') || value.includes('deactivate') || value.includes('breach')) return 'red';
-    if (value.includes('create') || value.includes('add')) return 'green';
-    if (value.includes('assign') || value.includes('status') || value.includes('update')) return 'blue';
-    if (value.includes('login') || value.includes('password')) return 'purple';
-    return 'neutral';
-  }
-
   private load(): void {
     this.isLoading = true;
     this.error = null;
@@ -122,10 +108,10 @@ export class AuditLogsPageComponent {
         pageSize: this.pageSize,
         search: this.search || undefined,
         userId: this.userId,
-        action: this.action || undefined,
-        entityName: this.entityName,
-        fromDate: this.fromDate ? `${this.fromDate}T00:00:00` : undefined,
-        toDate: this.toDate ? `${this.toDate}T23:59:59` : undefined
+        action: this.action,
+        // The date boxes give local days; send them as exact moments so the server compares correctly.
+        fromDate: this.fromDate ? new Date(`${this.fromDate}T00:00:00`).toISOString() : undefined,
+        toDate: this.toDate ? new Date(`${this.toDate}T23:59:59`).toISOString() : undefined
       })
       .pipe(takeUntilDestroyed(this.destroyRef), finalize(() => (this.isLoading = false)))
       .subscribe({

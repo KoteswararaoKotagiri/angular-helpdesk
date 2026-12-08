@@ -1,0 +1,55 @@
+<section class="master-page">
+  <header class="master-page__header">
+    <div>
+      <h1>{{ config.title }}</h1>
+      <p>{{ config.intro }}</p>
+    </div>
+    <button mat-flat-button color="primary" type="button" (click)="add()">
+      <mat-icon>add</mat-icon>Add {{ config.singular }}
+    </button>
+  </header>
+
+  <div class="master-loading" *ngIf="isLoading"><mat-spinner [diameter]="32"></mat-spinner></div>
+
+  <div class="master-error" role="alert" *ngIf="error && !isLoading">
+    <mat-icon>error_outline</mat-icon>
+    <span>{{ error }}</span>
+    <button mat-button color="primary" type="button" (click)="load()">Try again</button>
+  </div>
+
+  <ng-container *ngIf="!isLoading && !error">
+    <p class="master-empty" *ngIf="rows.length === 0">Nothing here yet. Use "Add {{ config.singular }}" to create the first one.</p>
+
+    <div class="master-table" *ngIf="rows.length">
+      <div class="master-table__head" [style.grid-template-columns]="gridColumns">
+        <span *ngFor="let column of config.columns">{{ column.label }}</span>
+        <span>{{ config.countLabel }}</span>
+        <span></span>
+      </div>
+
+      <div class="master-table__row" *ngFor="let row of rows" [style.grid-template-columns]="gridColumns">
+        <span *ngFor="let column of config.columns; let first = first" [ngSwitch]="column.kind" [class.name-cell]="first">
+          <ng-container *ngSwitchCase="'color'">
+            <i class="swatch" [style.background]="text(row, column.key)"></i>{{ row[column.key] }}
+          </ng-container>
+          <ng-container *ngSwitchCase="'yesNo'">{{ row[column.key] ? 'Yes' : 'No' }}</ng-container>
+          <ng-container *ngSwitchDefault>
+            {{ row[column.key] }}
+            <mat-icon class="lock" *ngIf="first && row.isSystem" matTooltip="Built-in: cannot be deleted" aria-label="Built-in">lock</mat-icon>
+          </ng-container>
+        </span>
+
+        <span>{{ row[config.countKey] }}</span>
+
+        <span class="actions">
+          <button mat-icon-button type="button" *ngIf="canEdit(row)" matTooltip="Edit" [attr.aria-label]="'Edit ' + row.name" (click)="edit(row)">
+            <mat-icon>edit</mat-icon>
+          </button>
+          <button mat-icon-button type="button" *ngIf="canDelete(row)" matTooltip="Delete" [attr.aria-label]="'Delete ' + row.name" (click)="remove(row)">
+            <mat-icon>delete</mat-icon>
+          </button>
+        </span>
+      </div>
+    </div>
+  </ng-container>
+</section>

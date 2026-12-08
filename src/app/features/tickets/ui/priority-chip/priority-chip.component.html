@@ -1,4 +1,4 @@
-<span class="priority" [ngClass]="'tone-' + tone">
-  <mat-icon>{{ tone === 'red' ? 'local_fire_department' : tone === 'amber' ? 'keyboard_double_arrow_up' : 'flag' }}</mat-icon>
+<span class="priority" [style.--chip-color]="color || null">
+  <mat-icon aria-hidden="true">flag</mat-icon>
   {{ label }}
 </span>
