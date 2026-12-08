@@ -1,12 +1,12 @@
 <section class="profile-page">
   <header class="profile-page__header">
     <h1>My profile</h1>
-    <p>Manage your personal information and password.</p>
+    <p>Your details and password.</p>
   </header>
 
   <div class="profile-loading" *ngIf="isLoading"><mat-spinner [diameter]="32"></mat-spinner></div>
 
-  <div class="profile-error" *ngIf="loadError && !isLoading">
+  <div class="profile-error" role="alert" *ngIf="loadError && !isLoading">
     <mat-icon>error_outline</mat-icon><span>{{ loadError }}</span>
   </div>
 
@@ -16,25 +16,26 @@
       <form (ngSubmit)="saveProfile()" #pform="ngForm" class="form">
         <mat-form-field appearance="outline">
           <mat-label>First name</mat-label>
-          <input matInput name="firstName" [(ngModel)]="profile.firstName" required />
+          <input matInput name="firstName" [(ngModel)]="profile.firstName" maxlength="100" required />
         </mat-form-field>
         <mat-form-field appearance="outline">
           <mat-label>Last name</mat-label>
-          <input matInput name="lastName" [(ngModel)]="profile.lastName" required />
+          <input matInput name="lastName" [(ngModel)]="profile.lastName" maxlength="100" required />
         </mat-form-field>
         <mat-form-field appearance="outline">
           <mat-label>Email</mat-label>
-          <input matInput type="email" name="email" [(ngModel)]="profile.email" required email />
+          <input matInput type="email" name="email" [(ngModel)]="profile.email" maxlength="256" required email />
         </mat-form-field>
 
         <dl class="meta">
           <div><dt>Role</dt><dd>{{ profile.roleName }}</dd></div>
           <div><dt>Department</dt><dd>{{ profile.departmentName }}</dd></div>
-          <div><dt>Status</dt><dd>{{ profile.isActive ? 'Active' : 'Inactive' }}</dd></div>
+          <div><dt>Member since</dt><dd>{{ profile.createdOn | date: 'd MMM y' }}</dd></div>
+          <div *ngIf="profile.lastLoginAt"><dt>Last sign-in</dt><dd>{{ profile.lastLoginAt | date: 'd MMM y, h:mm a' }}</dd></div>
         </dl>
 
-        <p class="ok" *ngIf="profileMessage">{{ profileMessage }}</p>
-        <p class="err" *ngIf="profileError">{{ profileError }}</p>
+        <p class="ok" role="status" *ngIf="profileMessage">{{ profileMessage }}</p>
+        <p class="err" role="alert" *ngIf="profileError">{{ profileError }}</p>
 
         <button mat-flat-button color="primary" type="submit" [disabled]="pform.invalid || savingProfile">
           {{ savingProfile ? 'Saving…' : 'Save profile' }}
@@ -47,21 +48,23 @@
       <form (ngSubmit)="changePassword()" #passForm="ngForm" class="form">
         <mat-form-field appearance="outline">
           <mat-label>Current password</mat-label>
-          <input matInput type="password" name="currentPassword" [(ngModel)]="currentPassword" required />
+          <input matInput type="password" name="currentPassword" [(ngModel)]="currentPassword" autocomplete="current-password" required />
         </mat-form-field>
-        <mat-form-field appearance="outline">
+        <mat-form-field appearance="outline" class="with-hint">
           <mat-label>New password</mat-label>
-          <input matInput type="password" name="newPassword" [(ngModel)]="newPassword" required minlength="6" />
+          <input matInput type="password" name="newPassword" [(ngModel)]="newPassword" autocomplete="new-password" required />
+          <mat-hint [class.hint-bad]="!!newPasswordProblem">{{ passwordPolicy?.description }}</mat-hint>
         </mat-form-field>
         <mat-form-field appearance="outline">
           <mat-label>Confirm new password</mat-label>
-          <input matInput type="password" name="confirmPassword" [(ngModel)]="confirmPassword" required />
+          <input matInput type="password" name="confirmPassword" [(ngModel)]="confirmPassword" autocomplete="new-password" required />
+          <mat-hint class="hint-bad" *ngIf="confirmPassword && !passwordsMatch">The two passwords are not the same.</mat-hint>
         </mat-form-field>
 
-        <p class="ok" *ngIf="passwordMessage">{{ passwordMessage }}</p>
-        <p class="err" *ngIf="passwordError">{{ passwordError }}</p>
+        <p class="ok" role="status" *ngIf="passwordMessage">{{ passwordMessage }}</p>
+        <p class="err" role="alert" *ngIf="passwordError">{{ passwordError }}</p>
 
-        <button mat-flat-button color="primary" type="submit" [disabled]="passForm.invalid || savingPassword">
+        <button mat-flat-button color="primary" type="submit" [disabled]="passForm.invalid || !!newPasswordProblem || !passwordsMatch || savingPassword">
           {{ savingPassword ? 'Updating…' : 'Change password' }}
         </button>
       </form>

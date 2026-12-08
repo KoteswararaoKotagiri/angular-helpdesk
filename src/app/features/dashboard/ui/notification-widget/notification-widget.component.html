@@ -1,15 +1,14 @@
-<app-dashboard-card title="Notifications" eyebrow="Realtime inbox" actionLabel="Mark read" actionIcon="done_all">
+<app-dashboard-card title="SLA alerts" eyebrow="Needs attention" actionLabel="Open SLA" actionLink="/sla">
   <div class="notifications">
-    <article class="notification" *ngFor="let notification of notifications" [class.notification--unread]="notification.unread" [ngClass]="'tone-' + notification.tone">
+    <a class="notification notification--unread" *ngFor="let notification of notifications" [ngClass]="'tone-' + notification.tone" [routerLink]="['/tickets', notification.ticketId]">
       <span class="notification__icon">
-        <mat-icon>{{ notification.icon }}</mat-icon>
+        <mat-icon aria-hidden="true">{{ notification.icon }}</mat-icon>
       </span>
       <div>
         <strong>{{ notification.title }}</strong>
         <p>{{ notification.description }}</p>
         <time>{{ notification.time }}</time>
       </div>
-      <span class="notification__dot" *ngIf="notification.unread"></span>
-    </article>
+    </a>
   </div>
 </app-dashboard-card>

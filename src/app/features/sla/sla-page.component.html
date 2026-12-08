@@ -1,8 +1,8 @@
 <section class="sla-page">
   <header class="sla-page__header">
     <div>
-      <h1>SLA management</h1>
-      <p>Monitor SLA compliance, countdowns, overdue tickets, and breach alerts.</p>
+      <h1>SLA</h1>
+      <p>Which tickets are on time, due soon or overdue. A ticket's deadline comes from its priority.</p>
     </div>
     <button mat-stroked-button type="button" (click)="refresh()" [disabled]="isLoading">
       <mat-icon>refresh</mat-icon> Refresh
@@ -56,10 +56,10 @@
       <span>Escalation</span>
     </div>
     <div class="sla-table__row" *ngFor="let ticket of tickets">
-      <span class="ticket-cell"><strong>{{ ticket.ticketNumber }}</strong> {{ ticket.title }}</span>
+      <span class="ticket-cell"><a [routerLink]="['/tickets', ticket.ticketId]"><strong>{{ ticket.ticketNumber }}</strong></a> {{ ticket.title }}</span>
       <span>{{ ticket.priority }}</span>
       <span>{{ ticket.assignee }}</span>
-      <span><em class="badge" [ngClass]="'tone-' + slaTone(ticket.slaStatus)">{{ ticket.slaStatus }}</em></span>
+      <span><em class="badge" [ngClass]="'tone-' + slaTone(ticket)">{{ slaLabel(ticket) }}</em></span>
       <b [ngClass]="ticket.isOverdue ? 'tone-text-red' : 'tone-text-neutral'">{{ formatRemaining(ticket.remainingMinutes) }}</b>
       <span>
         <em *ngIf="ticket.escalationLevel > 0" class="badge tone-amber">Level {{ ticket.escalationLevel }}</em>

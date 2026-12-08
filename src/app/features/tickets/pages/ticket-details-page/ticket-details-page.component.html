@@ -1,26 +1,61 @@
 <section class="ticket-details-page">
-  <app-ticket-header [ticket]="ticket" />
+  <app-ticket-loading-state *ngIf="isLoading" [rows]="4" />
 
-  <div class="workspace">
-    <main class="workspace__main">
-      <app-quick-actions-panel />
-      <mat-tab-group class="workspace__tabs" animationDuration="180ms">
-        <mat-tab label="Conversation">
-          <app-conversation-thread [items]="ticket.conversation" (commentSubmitted)="addComment($event)" />
-        </mat-tab>
-        <mat-tab label="Activity">
-          <app-activity-timeline [items]="ticket.timeline" />
-        </mat-tab>
-        <mat-tab label="Attachments">
-          <app-attachment-panel [attachments]="ticket.attachments" (fileSelected)="uploadAttachment($event)" (downloadRequested)="downloadAttachment($event)" />
-        </mat-tab>
-      </mat-tab-group>
-    </main>
-
-    <aside class="workspace__side">
-      <app-metadata-panel [ticket]="ticket" />
-      <app-attachment-panel [attachments]="ticket.attachments" (fileSelected)="uploadAttachment($event)" (downloadRequested)="downloadAttachment($event)" />
-      <app-activity-timeline [items]="ticket.timeline" />
-    </aside>
+  <div class="details-error" role="alert" *ngIf="!isLoading && loadError">
+    <mat-icon>error_outline</mat-icon>
+    <span>{{ loadError }}</span>
+    <a mat-flat-button color="primary" routerLink="/tickets">Back to tickets</a>
   </div>
+
+  <ng-container *ngIf="!isLoading && ticket">
+    <app-ticket-header
+      [ticket]="ticket"
+      [isAdmin]="isAdmin"
+      [busy]="isBusy"
+      (assignRequested)="onAssign()"
+      (replyRequested)="reply()"
+      (statusSelected)="onStatusSelected($event)"
+    />
+
+    <div class="workspace">
+      <main class="workspace__main">
+        <section class="description" aria-label="Description">
+          <h2>Description</h2>
+          <p>{{ ticket.description }}</p>
+        </section>
+
+        <mat-tab-group class="workspace__tabs" animationDuration="180ms" [(selectedIndex)]="selectedTab">
+          <mat-tab [label]="'Conversation (' + comments.length + ')'">
+            <app-conversation-thread
+              [comments]="comments"
+              [canReply]="ticket.canComment"
+              [canAddInternalNote]="isStaff"
+              [authorName]="userName"
+              [busy]="isSendingComment"
+              (commentSubmitted)="addComment($event)"
+            />
+          </mat-tab>
+
+          <mat-tab [label]="'History (' + history.length + ')'">
+            <app-activity-timeline [items]="history" />
+          </mat-tab>
+
+          <mat-tab [label]="'Files (' + attachments.length + ')'">
+            <app-attachment-panel
+              [attachments]="attachments"
+              [canUpload]="ticket.canComment"
+              [uploads]="uploads"
+              [busy]="isUploading"
+              (fileSelected)="uploadAttachment($event)"
+              (downloadRequested)="downloadAttachment($event)"
+            />
+          </mat-tab>
+        </mat-tab-group>
+      </main>
+
+      <aside class="workspace__side">
+        <app-metadata-panel [ticket]="ticket" />
+      </aside>
+    </div>
+  </ng-container>
 </section>

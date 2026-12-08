@@ -1,60 +1,50 @@
-<aside class="metadata" aria-label="Ticket metadata">
+<aside class="metadata" aria-label="Ticket details">
   <app-ticket-sla-widget
-    [label]="ticket.slaLabel"
+    [label]="sla.label"
+    [tone]="sla.tone"
     [percent]="ticket.slaPercent"
-    [firstResponseDue]="ticket.firstResponseDue"
-    [resolutionDue]="ticket.resolutionDue"
-    [tone]="ticket.slaTone"
+    [dueDate]="ticket.dueDate"
+    [resolvedOn]="ticket.resolvedOn"
   />
 
   <section class="metadata__section">
     <header>
-      <h2>Properties</h2>
-      <button mat-icon-button type="button"><mat-icon>edit</mat-icon></button>
+      <h2>Details</h2>
     </header>
+
     <dl>
       <div>
         <dt>Status</dt>
-        <dd><app-status-chip [label]="ticket.status" [tone]="ticket.statusTone" /></dd>
+        <dd><app-status-chip [label]="ticket.statusName" [color]="ticket.statusColor" /></dd>
       </div>
       <div>
         <dt>Priority</dt>
-        <dd><app-priority-chip [label]="ticket.priority" [tone]="ticket.priorityTone" /></dd>
-      </div>
-      <div>
-        <dt>Assignee</dt>
-        <dd class="person"><span>{{ ticket.assignee.initials }}</span>{{ ticket.assignee.name }}</dd>
+        <dd><app-priority-chip [label]="ticket.priorityName" [color]="ticket.priorityColor" /></dd>
       </div>
       <div>
         <dt>Category</dt>
-        <dd>{{ ticket.category }}</dd>
+        <dd>{{ ticket.categoryName }}</dd>
+      </div>
+      <div>
+        <dt>Raised by</dt>
+        <dd>{{ ticket.requesterName }}</dd>
       </div>
       <div>
         <dt>Department</dt>
-        <dd>{{ ticket.department }}</dd>
+        <dd>{{ ticket.departmentName }}</dd>
       </div>
       <div>
-        <dt>Created</dt>
-        <dd>{{ ticket.createdAt }}</dd>
+        <dt>Assigned to</dt>
+        <dd>{{ ticket.assigneeName || 'Nobody yet' }}</dd>
       </div>
       <div>
-        <dt>Updated</dt>
-        <dd>{{ ticket.updatedAt }}</dd>
+        <dt>Raised</dt>
+        <dd>{{ ticket.createdAt | date: 'd MMM y, h:mm a' }}</dd>
+      </div>
+      <div *ngIf="ticket.updatedAt">
+        <dt>Last update</dt>
+        <dd>{{ ticket.updatedAt | date: 'd MMM y, h:mm a' }}</dd>
       </div>
     </dl>
-  </section>
-
-  <section class="metadata__section">
-    <header><h2>Watchers</h2><button mat-icon-button type="button"><mat-icon>person_add</mat-icon></button></header>
-    <div class="watchers">
-      <span *ngFor="let watcher of ticket.watchers" [class.online]="watcher.online">{{ watcher.initials }}</span>
-    </div>
-  </section>
-
-  <section class="metadata__section">
-    <header><h2>Tags</h2></header>
-    <mat-chip-set>
-      <mat-chip *ngFor="let tag of ticket.tags">{{ tag }}</mat-chip>
-    </mat-chip-set>
   </section>
 </aside>

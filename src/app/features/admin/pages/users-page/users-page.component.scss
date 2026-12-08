@@ -102,3 +102,4 @@
 @media (max-width: 620px) {
   .users-page__filters mat-form-field { flex: 1 1 100%; }
 }
+.users-page__header-actions { align-items: center; display: flex; gap: 12px; }

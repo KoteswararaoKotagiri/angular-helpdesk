@@ -1,23 +1,14 @@
 <article class="note">
-  <span class="avatar" [class.avatar--online]="item.author.online">{{ item.author.initials }}</span>
+  <span class="avatar" aria-hidden="true">{{ authorInitials }}</span>
   <div class="note__body">
     <header>
       <div>
-        <span><mat-icon>lock</mat-icon>Internal note</span>
-        <strong>{{ item.author.name }}</strong>
-        <small>{{ item.author.title }}</small>
+        <span><mat-icon aria-hidden="true">lock</mat-icon>Internal note</span>
+        <strong>{{ comment.authorName }}</strong>
+        <small>{{ comment.authorRole }}</small>
       </div>
-      <small>{{ item.timestamp }}</small>
+      <small>{{ comment.createdAt | date: 'd MMM y, h:mm a' }}</small>
     </header>
-    <p>{{ item.body }}</p>
-    <mat-chip-set *ngIf="item.mentions?.length" class="note__mentions" aria-label="Internal mentions">
-      <mat-chip *ngFor="let mention of item.mentions ?? []">{{ mention }}</mat-chip>
-    </mat-chip-set>
-    <footer>
-      <span *ngIf="item.replyCount">{{ item.replyCount }} side reply</span>
-      <button mat-button type="button"><mat-icon>edit</mat-icon>Edit note</button>
-      <button mat-button type="button"><mat-icon>alternate_email</mat-icon>Mention</button>
-      <button mat-icon-button type="button" matTooltip="More note actions"><mat-icon>more_horiz</mat-icon></button>
-    </footer>
+    <p>{{ comment.body }}</p>
   </div>
 </article>

@@ -8,6 +8,18 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { filter, map, startWith } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
+import { CurrentUserService } from '../../core/auth/current-user.service';
+import { initials } from '../../shared/utils';
+import { environment } from '../../../environments/environment';
+
+// Page title shown in the top bar, by the first part of the address.
+const PAGE_TITLES: Record<string, string> = {
+  dashboard: 'Dashboard',
+  tickets: 'Tickets',
+  sla: 'SLA',
+  profile: 'My profile',
+  admin: 'Admin'
+};
 
 @Component({
   selector: 'app-topbar',
@@ -28,6 +40,9 @@ export class TopbarComponent implements OnInit {
   private readonly document = inject(DOCUMENT);
   private readonly router = inject(Router);
   private readonly authService = inject(AuthService);
+  private readonly currentUserService = inject(CurrentUserService);
+
+  readonly appName = environment.appName;
 
   @Input() hasUnreadNotifications = false;
   @Output() sidebarToggle = new EventEmitter<void>();
@@ -40,6 +55,8 @@ export class TopbarComponent implements OnInit {
     startWith(this.resolveTitle(this.router.url))
   );
 
+  readonly userInitials$ = this.currentUserService.currentUser$.pipe(map((user) => initials(user?.fullName)));
+
   isDarkTheme = false;
 
   ngOnInit(): void {
@@ -49,9 +66,19 @@ export class TopbarComponent implements OnInit {
   toggleTheme(): void {
     this.isDarkTheme = !this.isDarkTheme;
     const theme = this.isDarkTheme ? 'dark' : 'light';
-
     this.document.documentElement.setAttribute('data-theme', theme);
     localStorage.setItem('helpdesk-theme', theme);
+  }
+
+  // Search from anywhere: opens the ticket list filtered by the text.
+  searchTickets(input: HTMLInputElement): void {
+    const search = input.value.trim();
+    if (!search) {
+      return;
+    }
+
+    void this.router.navigate(['/tickets'], { queryParams: { search } });
+    input.value = '';
   }
 
   logout(): void {
@@ -59,14 +86,7 @@ export class TopbarComponent implements OnInit {
   }
 
   private resolveTitle(url: string): string {
-    if (url.startsWith('/tickets')) {
-      return 'Tickets';
-    }
-
-    if (url.startsWith('/admin')) {
-      return 'Admin panel';
-    }
-
-    return 'Dashboard';
+    const firstSegment = url.split(/[/?#]/).filter(Boolean)[0] ?? '';
+    return PAGE_TITLES[firstSegment] ?? 'HelpDesk';
   }
 }

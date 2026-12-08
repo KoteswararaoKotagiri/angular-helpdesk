@@ -1,5 +1,9 @@
 import { Routes } from '@angular/router';
 
+// The five master lists share one screen. "data.master" picks the list (see master-data.config.ts).
+const masterDataPage = () =>
+  import('./pages/master-data-page/master-data-page.component').then((m) => m.MasterDataPageComponent);
+
 export const ADMIN_ROUTES: Routes = [
   {
     path: '',
@@ -19,25 +23,11 @@ export const ADMIN_ROUTES: Routes = [
         path: 'users',
         loadComponent: () => import('./pages/users-page/users-page.component').then((m) => m.UsersPageComponent)
       },
-      {
-        path: 'roles',
-        loadComponent: () => import('./pages/roles-page/roles-page.component').then((m) => m.RolesPageComponent)
-      },
-      {
-        path: 'permissions',
-        loadComponent: () =>
-          import('./pages/permissions-page/permissions-page.component').then((m) => m.PermissionsPageComponent)
-      },
-      {
-        path: 'departments',
-        loadComponent: () =>
-          import('./pages/departments-page/departments-page.component').then((m) => m.DepartmentsPageComponent)
-      },
-      {
-        path: 'settings',
-        loadComponent: () =>
-          import('./pages/settings-page/settings-page.component').then((m) => m.SettingsPageComponent)
-      },
+      { path: 'roles', loadComponent: masterDataPage, data: { master: 'roles' } },
+      { path: 'departments', loadComponent: masterDataPage, data: { master: 'departments' } },
+      { path: 'categories', loadComponent: masterDataPage, data: { master: 'categories' } },
+      { path: 'priorities', loadComponent: masterDataPage, data: { master: 'priorities' } },
+      { path: 'statuses', loadComponent: masterDataPage, data: { master: 'statuses' } },
       {
         path: 'audit-logs',
         loadComponent: () =>
@@ -46,6 +36,11 @@ export const ADMIN_ROUTES: Routes = [
       {
         path: 'jobs',
         loadComponent: () => import('./pages/jobs-page/jobs-page.component').then((m) => m.JobsPageComponent)
+      },
+      {
+        path: 'settings',
+        loadComponent: () =>
+          import('./pages/settings-page/settings-page.component').then((m) => m.SettingsPageComponent)
       }
     ]
   }

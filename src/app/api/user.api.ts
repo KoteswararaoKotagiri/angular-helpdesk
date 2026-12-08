@@ -5,6 +5,7 @@ import { environment } from '../../environments/environment';
 import { toApiError } from './api-error';
 import {
   ChangePasswordRequest,
+  CreateUserRequest,
   PagedResult,
   UpdateProfileRequest,
   UpdateUserRequest,
@@ -31,6 +32,11 @@ export class UserApi {
 
   getUser(id: string): Observable<UserDetail> {
     return this.http.get<UserDetail>(`${this.baseUrl}/${id}`).pipe(this.handle());
+  }
+
+  // An admin creates a user and chooses the role.
+  createUser(request: CreateUserRequest): Observable<UserDetail> {
+    return this.http.post<UserDetail>(this.baseUrl, request).pipe(this.handle());
   }
 
   updateUser(id: string, request: UpdateUserRequest): Observable<UserDetail> {

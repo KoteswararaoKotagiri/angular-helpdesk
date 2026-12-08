@@ -7,8 +7,11 @@ export const authGuard: CanActivateFn = (_route, state) => {
   const authService = inject(AuthService);
   const router = inject(Router);
 
-  authService.restoreSession();
-  return authService.isAuthenticated()
-    ? true
-    : router.createUrlTree(['/auth/login'], { queryParams: { returnUrl: state.url } });
+  if (authService.isAuthenticated()) {
+    return true;
+  }
+
+  // No token, or it has expired: forget the user and ask them to sign in again.
+  authService.logout(false);
+  return router.createUrlTree(['/auth/login'], { queryParams: { returnUrl: state.url } });
 };

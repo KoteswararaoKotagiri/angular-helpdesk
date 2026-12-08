@@ -16,8 +16,8 @@
     </div>
   </header>
 
-  @for (notification of (notifications$ | async) ?? []; track notification.text) {
-    <button class="notif-item" [class.unread]="notification.unread" type="button">
+  @for (notification of (notifications$ | async) ?? []; track $index) {
+    <button class="notif-item" [class.unread]="notification.unread" type="button" (click)="open(notification)">
       <span
         class="notif-icon"
         [class.red]="notification.tone === 'red'"
@@ -29,15 +29,13 @@
       </span>
       <span class="notif-content">
         <span class="notif-text">{{ notification.text }}</span>
-        <span class="notif-time">{{ notification.time }}</span>
+        <span class="notif-time">{{ notification.receivedAt | date: 'shortTime' }}</span>
       </span>
       @if (notification.unread) {
         <span class="unread-dot" aria-hidden="true"></span>
       }
     </button>
+  } @empty {
+    <div class="notif-footer">No new notifications. Updates to your tickets appear here while you are signed in.</div>
   }
-
-  <div class="notif-footer">
-    <a>View all notifications</a>
-  </div>
 </aside>

@@ -1,19 +1,12 @@
-<article class="attachment" [class.attachment--compact]="compact">
-  <app-file-preview [attachment]="attachment" />
+<article class="attachment">
+  <span class="attachment__icon" aria-hidden="true"><mat-icon>{{ icon }}</mat-icon></span>
   <div class="attachment__meta">
-    <strong>{{ attachment.name }}</strong>
-    <span>{{ attachment.type }} &middot; {{ attachment.size }} &middot; {{ attachment.addedAt }}</span>
-    <small *ngIf="attachment.summary">{{ attachment.summary }}</small>
-    <mat-progress-bar *ngIf="attachment.status === 'uploading'" mode="determinate" [value]="attachment.progress ?? 0" />
+    <strong>{{ attachment.fileName }}</strong>
+    <span>{{ size }} &middot; {{ attachment.uploadedByName }} &middot; {{ attachment.uploadedAt | date: 'd MMM y, h:mm a' }}</span>
   </div>
   <div class="attachment__actions">
-    <button mat-icon-button type="button" matTooltip="Preview file"><mat-icon>visibility</mat-icon></button>
-    <button mat-icon-button type="button" matTooltip="More file actions" [matMenuTriggerFor]="fileMenu"><mat-icon>more_horiz</mat-icon></button>
+    <button mat-icon-button type="button" matTooltip="Download" [attr.aria-label]="'Download ' + attachment.fileName" (click)="downloadRequested.emit(attachment)">
+      <mat-icon>download</mat-icon>
+    </button>
   </div>
 </article>
-
-<mat-menu #fileMenu="matMenu">
-  <button mat-menu-item type="button" (click)="downloadRequested.emit(attachment)"><mat-icon>download</mat-icon><span>Download</span></button>
-  <button mat-menu-item type="button"><mat-icon>link</mat-icon><span>Copy link</span></button>
-  <button mat-menu-item type="button"><mat-icon>push_pin</mat-icon><span>Pin to ticket</span></button>
-</mat-menu>

@@ -112,3 +112,6 @@ span.dot.tone-neutral { background: var(--text3); }
   .audit-page__filters mat-form-field { flex: 1 1 100%; }
   .timeline__detail { grid-template-columns: 1fr; }
 }
+.timeline__text { color: var(--text2); font-size: 13px; margin: 4px 0 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+a.entity { color: var(--accent); font-weight: 600; text-decoration: none; }
+.timeline__row { align-items: flex-start; cursor: default; }

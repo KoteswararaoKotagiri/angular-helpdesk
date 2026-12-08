@@ -2,41 +2,52 @@
   <header class="jobs-page__header">
     <div>
       <h1>Background jobs</h1>
-      <p>Hangfire runs scheduled and recurring jobs. Live status, failed jobs, history and details are in the Hangfire dashboard.</p>
+      <p>Jobs the server runs by itself on a schedule. The schedules are set in the server settings (Hangfire:Schedules).</p>
     </div>
-    <button mat-flat-button color="primary" type="button" (click)="openDashboard()">
-      <mat-icon>open_in_new</mat-icon> Open Hangfire dashboard
+    <button mat-stroked-button type="button" (click)="load()" [disabled]="isLoading">
+      <mat-icon>refresh</mat-icon>Refresh
     </button>
   </header>
 
-  <div class="notice">
-    <mat-icon>info</mat-icon>
-    <div>
-      <strong>Live job data lives in the Hangfire dashboard</strong>
-      <span>
-        Scheduled jobs, recurring jobs, failed jobs, job history and job details are served by Hangfire at
-        <code>{{ dashboardUrl }}</code>. The dashboard is Admin-only in production.
-      </span>
-    </div>
+  <div class="jobs-loading" *ngIf="isLoading"><mat-spinner [diameter]="32"></mat-spinner></div>
+
+  <div class="jobs-error" role="alert" *ngIf="error && !isLoading">
+    <mat-icon>error_outline</mat-icon>
+    <span>{{ error }}</span>
   </div>
 
-  <div class="card">
-    <h2>Recurring jobs</h2>
-    <div class="jobs-table">
+  <div class="card" *ngIf="!isLoading && !error">
+    <p class="jobs-empty" *ngIf="jobs.length === 0">No background jobs are registered on the server.</p>
+
+    <div class="jobs-table" *ngIf="jobs.length">
       <div class="jobs-table__head">
         <span>Job</span>
         <span>Schedule</span>
-        <span>Queue</span>
-        <span>Type</span>
+        <span>Last run</span>
+        <span>Next run</span>
+        <span></span>
       </div>
-      <div class="jobs-table__row" *ngFor="let job of recurringJobs">
+
+      <div class="jobs-table__row" *ngFor="let job of jobs">
         <span class="job-cell">
-          <strong>{{ job.name }}</strong>
+          <strong>{{ job.id }}</strong>
           <small>{{ job.description }}</small>
+          <small class="job-error" *ngIf="job.error">{{ job.error }}</small>
         </span>
-        <span>{{ job.schedule }}</span>
-        <span><em class="badge tone-neutral">{{ job.queue }}</em></span>
-        <span><em class="badge tone-blue">Recurring</em></span>
+        <span><code>{{ job.schedule }}</code></span>
+        <span>
+          <ng-container *ngIf="job.lastRunAt; else neverRan">
+            {{ job.lastRunAt | date: 'd MMM, h:mm a' }}
+            <em class="badge" [ngClass]="job.lastRunState === 'Succeeded' ? 'tone-green' : 'tone-neutral'">{{ job.lastRunState }}</em>
+          </ng-container>
+          <ng-template #neverRan>Not run yet</ng-template>
+        </span>
+        <span>{{ job.nextRunAt ? (job.nextRunAt | date: 'd MMM, h:mm a') : '—' }}</span>
+        <span class="job-actions">
+          <button mat-stroked-button type="button" [disabled]="startingJobId === job.id" (click)="runNow(job)">
+            {{ startingJobId === job.id ? 'Starting…' : 'Run now' }}
+          </button>
+        </span>
       </div>
     </div>
   </div>

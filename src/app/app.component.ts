@@ -1,6 +1,8 @@
 import { DOCUMENT } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
+import { Title } from '@angular/platform-browser';
 import { RouterOutlet } from '@angular/router';
+import { environment } from '../environments/environment';
 
 @Component({
   selector: 'app-root',
@@ -11,10 +13,12 @@ import { RouterOutlet } from '@angular/router';
 })
 export class AppComponent implements OnInit {
   private readonly document = inject(DOCUMENT);
-
-  title = 'angular-helpdesk';
+  private readonly titleService = inject(Title);
 
   ngOnInit(): void {
+    // The browser tab shows the configured app name (environment files).
+    this.titleService.setTitle(environment.appName);
+
     const storedTheme = localStorage.getItem('helpdesk-theme');
     const prefersDark = window.matchMedia?.('(prefers-color-scheme: dark)').matches;
     const theme = storedTheme ?? (prefersDark ? 'dark' : 'light');

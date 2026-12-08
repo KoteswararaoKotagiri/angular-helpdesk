@@ -1,40 +1,36 @@
+import { TicketDto } from '../../../api/dtos';
+
 export type TicketTone = 'blue' | 'green' | 'amber' | 'red' | 'purple' | 'neutral';
 
-export interface TicketFilter {
-  label: string;
-  value: string;
-  count?: number;
-  active?: boolean;
-  icon?: string;
-  tone?: TicketTone;
-}
-
-export interface TicketRowModel {
-  id: string;
-  title: string;
-  summary: string;
-  requester: string;
-  assignee: string;
-  assigneeInitials: string;
-  department: string;
-  status: string;
-  statusTone: TicketTone;
-  priority: string;
-  priorityTone: TicketTone;
-  slaLabel: string;
-  slaPercent: number;
-  slaTone: TicketTone;
-  created: string;
-  updated: string;
-  comments: number;
-  attachments: number;
-  activity: 'quiet' | 'active' | 'hot';
-  unread?: boolean;
-  selected?: boolean;
-}
-
+// A number shown in the tiles above the ticket list.
 export interface TicketMetric {
   label: string;
-  value: string;
+  value: number;
   tone: TicketTone;
+}
+
+// Which tickets the list shows. 'mine' and 'unassigned' are for support staff.
+export type TicketScope = 'all' | 'mine' | 'unassigned';
+
+export interface SlaView {
+  label: string;
+  tone: TicketTone;
+}
+
+// How the SLA state worked out by the server is worded and coloured on the screens.
+// The state itself ('OnTrack' | 'AtRisk' | 'Breached' | 'Met') and the warning threshold
+// come from the API; this is only the wording.
+export function slaView(ticket: Pick<TicketDto, 'slaStatus' | 'isClosed'>): SlaView {
+  switch (ticket.slaStatus) {
+    case 'OnTrack':
+      return { label: 'On track', tone: 'green' };
+    case 'AtRisk':
+      return { label: 'Due soon', tone: 'amber' };
+    case 'Breached':
+      return { label: ticket.isClosed ? 'Finished late' : 'Overdue', tone: 'red' };
+    case 'Met':
+      return { label: 'Finished on time', tone: 'green' };
+    default:
+      return { label: 'No due date', tone: 'neutral' };
+  }
 }

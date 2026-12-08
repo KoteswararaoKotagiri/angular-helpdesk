@@ -63,3 +63,12 @@
 .badge { border-radius: 6px; display: inline-flex; font-size: 11px; font-style: normal; font-weight: 600; padding: 3px 8px; }
 .tone-neutral { background: var(--surface2); color: var(--text2); }
 .tone-blue { background: var(--blue-bg); color: var(--blue-text); }
+/* Five columns: job, schedule, last run, next run, button. */
+.jobs-table__head, .jobs-table__row { grid-template-columns: minmax(260px, 2fr) 120px 170px 130px 110px; min-width: 820px; }
+.jobs-loading { display: flex; justify-content: center; padding: 40px; }
+.jobs-error { align-items: center; background: var(--red-bg); border-radius: 10px; color: var(--red-text); display: flex; gap: 10px; padding: 12px 16px; }
+.jobs-empty { color: var(--text3); font-size: 13px; margin: 0; }
+.job-cell small.job-error { color: var(--red-text); }
+.job-actions { text-align: right; }
+.tone-green { background: var(--green-bg); color: var(--green-text); }
+code { background: var(--surface2); border-radius: 4px; font-size: 12px; padding: 1px 5px; }

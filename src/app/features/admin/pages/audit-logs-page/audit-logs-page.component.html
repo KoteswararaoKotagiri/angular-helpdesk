@@ -2,7 +2,7 @@
   <header class="audit-page__header">
     <div>
       <h1>Audit logs</h1>
-      <p>Chronological activity timeline across the system. Newest first.</p>
+      <p>Everything that was done to tickets: who did it and when. Newest first.</p>
     </div>
     <div class="audit-page__stat">{{ totalCount }} events</div>
   </header>
@@ -10,7 +10,7 @@
   <div class="audit-page__filters">
     <mat-form-field appearance="outline" class="grow">
       <mat-label>Search</mat-label>
-      <input matInput placeholder="Action, entity, changes…" [ngModel]="search" (ngModelChange)="onSearch($event)" />
+      <input matInput placeholder="Words in the action or description" [ngModel]="search" (ngModelChange)="onSearch($event)" />
       <mat-icon matSuffix>search</mat-icon>
     </mat-form-field>
 
@@ -23,16 +23,11 @@
     </mat-form-field>
 
     <mat-form-field appearance="outline">
-      <mat-label>Entity</mat-label>
-      <mat-select [(ngModel)]="entityName" (selectionChange)="applyFilters()">
-        <mat-option [value]="undefined">All entities</mat-option>
-        <mat-option *ngFor="let entity of entityOptions" [value]="entity">{{ entity }}</mat-option>
-      </mat-select>
-    </mat-form-field>
-
-    <mat-form-field appearance="outline">
       <mat-label>Action</mat-label>
-      <input matInput [(ngModel)]="action" (change)="applyFilters()" placeholder="e.g. Comment Added" />
+      <mat-select [(ngModel)]="action" (selectionChange)="applyFilters()">
+        <mat-option [value]="undefined">All actions</mat-option>
+        <mat-option *ngFor="let name of actions" [value]="name">{{ name }}</mat-option>
+      </mat-select>
     </mat-form-field>
 
     <mat-form-field appearance="outline">
@@ -46,9 +41,9 @@
     </mat-form-field>
   </div>
 
-  <div class="audit-error" *ngIf="error && !isLoading">
+  <div class="audit-error" role="alert" *ngIf="error && !isLoading">
     <mat-icon>error_outline</mat-icon><span>{{ error }}</span>
-    <button mat-button color="primary" (click)="applyFilters()">Retry</button>
+    <button mat-button color="primary" type="button" (click)="applyFilters()">Try again</button>
   </div>
 
   <div class="audit-loading" *ngIf="isLoading"><mat-spinner [diameter]="32"></mat-spinner></div>
@@ -56,41 +51,26 @@
   <ng-container *ngIf="!isLoading && !error">
     <div class="audit-empty" *ngIf="logs.length === 0">
       <mat-icon>history</mat-icon>
-      <strong>No audit events</strong>
-      <span>Try adjusting your filters or date range.</span>
+      <strong>No events found</strong>
+      <span>Try a different search, filter or date range.</span>
     </div>
 
     <ul class="timeline" *ngIf="logs.length">
       <li class="timeline__item" *ngFor="let log of logs">
-        <div class="timeline__row" (click)="toggle(log.id)">
-          <span class="dot" [ngClass]="'tone-' + actionTone(log.action)"></span>
+        <div class="timeline__row">
+          <span class="dot tone-blue"></span>
           <div class="timeline__body">
             <div class="timeline__title">
-              <em class="badge" [ngClass]="'tone-' + actionTone(log.action)">{{ log.action }}</em>
-              <span class="entity">{{ log.entityName }}</span>
+              <em class="badge tone-blue">{{ log.action }}</em>
+              <a class="entity" *ngIf="log.entityLabel; else plainEntity" [routerLink]="['/tickets', log.entityId]">{{ log.entityLabel }}</a>
+              <ng-template #plainEntity><span class="entity">{{ log.entityName }}</span></ng-template>
             </div>
+            <p class="timeline__text">{{ log.description }}</p>
             <div class="timeline__meta">
               <span>{{ log.userName || 'System' }}</span>
               <span>·</span>
-              <span>{{ log.createdOn | date: 'medium' }}</span>
-              <span *ngIf="log.ipAddress">· {{ log.ipAddress }}</span>
+              <span>{{ log.createdOn | date: 'd MMM y, h:mm a' }}</span>
             </div>
-          </div>
-          <mat-icon class="chevron">{{ isExpanded(log.id) ? 'expand_less' : 'expand_more' }}</mat-icon>
-        </div>
-
-        <div class="timeline__detail" *ngIf="isExpanded(log.id)">
-          <div class="value-block">
-            <span class="value-label">Old value</span>
-            <pre>{{ log.oldValue || '—' }}</pre>
-          </div>
-          <div class="value-block">
-            <span class="value-label">New value</span>
-            <pre>{{ log.newValue || '—' }}</pre>
-          </div>
-          <div class="value-block">
-            <span class="value-label">Entity id</span>
-            <pre>{{ log.entityId }}</pre>
           </div>
         </div>
       </li>

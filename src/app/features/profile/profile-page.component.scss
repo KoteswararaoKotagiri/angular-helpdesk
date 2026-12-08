@@ -40,3 +40,5 @@
 @media (max-width: 860px) {
   .profile-grid { grid-template-columns: 1fr; }
 }
+.with-hint { margin-bottom: 16px; }
+.hint-bad { color: var(--red-text); }

@@ -75,3 +75,5 @@ time {
 .tone-purple .notification__icon,
 .tone-accent .notification__icon { background: var(--accent-light); color: var(--accent-text); }
 .tone-neutral .notification__icon { background: var(--surface2); color: var(--text2); }
+/* Each alert is a link to its ticket. */
+a.notification { color: inherit; text-decoration: none; }

@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, Observable, Subject, map } from 'rxjs';
 import { RealtimeNotification } from '../../api/notification.api';
 import { SignalrService } from './signalr.service';
 
@@ -7,8 +7,16 @@ export interface HelpdeskNotification {
   icon: string;
   tone: 'red' | 'blue' | 'amber' | 'green';
   text: string;
-  time: string;
+  receivedAt: Date;
   unread: boolean;
+  ticketId?: string;
+}
+
+// What the API sends with every live event (see TicketController.Payload).
+interface TicketEventPayload {
+  ticketId?: string;
+  ticketNumber?: string;
+  message?: string;
 }
 
 @Injectable({
@@ -16,15 +24,29 @@ export interface HelpdeskNotification {
 })
 export class NotificationService {
   private readonly notificationsSubject = new BehaviorSubject<HelpdeskNotification[]>([]);
+  private readonly ticketChangedSubject = new Subject<string>();
 
   readonly notifications$ = this.notificationsSubject.asObservable();
+
+  readonly hasUnread$: Observable<boolean> = this.notifications$.pipe(
+    map((notifications) => notifications.some((notification) => notification.unread))
+  );
+
+  // Emits a ticket id whenever someone else changes that ticket, so open screens can reload it.
+  readonly ticketChanged$ = this.ticketChangedSubject.asObservable();
 
   constructor(private readonly signalrService: SignalrService) {
     this.signalrService.notifications$.subscribe((notification) => this.addRealtimeNotification(notification));
   }
 
   startRealtime(): void {
-    void this.signalrService.start();
+    // Live updates are a bonus: if the connection fails, the app still works with manual refresh.
+    this.signalrService.start().catch(() => undefined);
+  }
+
+  stopRealtime(): void {
+    this.signalrService.stop().catch(() => undefined);
+    this.notificationsSubject.next([]);
   }
 
   markAllRead(): void {
@@ -32,28 +54,37 @@ export class NotificationService {
   }
 
   private addRealtimeNotification(notification: RealtimeNotification): void {
+    // "Connected" is only a handshake message, not something to show the user.
+    if (notification.event === 'Connected') {
+      return;
+    }
+
+    const payload = (notification.payload ?? {}) as TicketEventPayload;
+
     this.notificationsSubject.next([
-      this.mapRealtimeNotification(notification),
+      {
+        ...this.look(notification.event),
+        text: payload.message ?? `Ticket ${payload.ticketNumber ?? ''} was updated.`,
+        receivedAt: notification.receivedAt,
+        unread: true,
+        ticketId: payload.ticketId
+      },
       ...this.notificationsSubject.value
     ]);
-  }
 
-  private mapRealtimeNotification(notification: RealtimeNotification): HelpdeskNotification {
-    const text = this.extractText(notification);
-    switch (notification.event) {
-      case 'TicketAssigned':
-        return { icon: 'person_add', tone: 'blue', text, time: 'just now', unread: true };
-      case 'TicketUpdated':
-        return { icon: 'confirmation_number', tone: 'green', text, time: 'just now', unread: true };
-      case 'CommentAdded':
-        return { icon: 'chat_bubble', tone: 'amber', text, time: 'just now', unread: true };
-      default:
-        return { icon: 'notifications', tone: 'blue', text, time: 'just now', unread: true };
+    if (payload.ticketId) {
+      this.ticketChangedSubject.next(payload.ticketId);
     }
   }
 
-  private extractText(notification: RealtimeNotification): string {
-    const payload = notification.payload as { message?: string; ticketNumber?: string; title?: string } | null;
-    return payload?.message ?? `${notification.event}${payload?.ticketNumber ? ` - ${payload.ticketNumber}` : ''}${payload?.title ? `: ${payload.title}` : ''}`;
+  private look(event: RealtimeNotification['event']): Pick<HelpdeskNotification, 'icon' | 'tone'> {
+    switch (event) {
+      case 'TicketAssigned':
+        return { icon: 'person_add', tone: 'blue' };
+      case 'CommentAdded':
+        return { icon: 'chat_bubble', tone: 'amber' };
+      default:
+        return { icon: 'confirmation_number', tone: 'green' };
+    }
   }
 }

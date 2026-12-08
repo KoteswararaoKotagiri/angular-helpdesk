@@ -1,35 +1,85 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, DestroyRef, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { AdminMetric, ConfigurationItem } from '../../models/admin.models';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { RouterLink } from '@angular/router';
+import { finalize, forkJoin } from 'rxjs';
+import { AdminApi } from '../../../../api/admin.api';
+import { SlaApi } from '../../../../api/sla.api';
+import { AdminOverview, SlaPerformanceResponse } from '../../../../api/dtos';
+import { ErrorHandlerService } from '../../../../core/services/error-handler.service';
+import { AdminMetric } from '../../models/admin.models';
 import { AdminHeaderComponent } from '../../ui/admin-header/admin-header.component';
-import { ConfigurationCardComponent } from '../../ui/configuration-card/configuration-card.component';
-import { EmptyStateComponent } from '../../ui/empty-state/empty-state.component';
-import { LoadingStateComponent } from '../../ui/loading-state/loading-state.component';
 
+interface MasterLink {
+  label: string;
+  count: number;
+  route: string;
+}
+
+// The admin overview. Every number on it is counted by the API from the database.
 @Component({
   selector: 'app-admin-dashboard',
   standalone: true,
-  imports: [CommonModule, MatIconModule, AdminHeaderComponent, ConfigurationCardComponent, EmptyStateComponent, LoadingStateComponent],
+  imports: [CommonModule, RouterLink, MatButtonModule, MatIconModule, MatProgressSpinnerModule, AdminHeaderComponent],
   templateUrl: './admin-dashboard.component.html',
   styleUrl: './admin-dashboard.component.scss'
 })
 export class AdminDashboardComponent {
-  readonly metrics: AdminMetric[] = [
-    { label: 'Total users', value: '248', icon: 'group', tone: 'blue', meta: '21 invited this month' },
-    { label: 'Active users', value: '221', icon: 'verified_user', tone: 'green', meta: '89% enabled' },
-    { label: 'Engineers', value: '36', icon: 'engineering', tone: 'purple', meta: '8 queues covered' },
-    { label: 'Departments', value: '12', icon: 'business', tone: 'neutral', meta: '10 active' },
-    { label: 'Categories', value: '42', icon: 'category', tone: 'amber', meta: '6 workflow groups' },
-    { label: 'Open tickets', value: '47', icon: 'confirmation_number', tone: 'blue', meta: '9 unassigned' },
-    { label: 'SLA compliance', value: '94%', icon: 'schedule', tone: 'green', meta: '3 at risk' },
-    { label: 'System health', value: '99.9%', icon: 'monitor_heart', tone: 'green', meta: 'All services online' }
-  ];
+  private readonly adminApi = inject(AdminApi);
+  private readonly slaApi = inject(SlaApi);
+  private readonly errorHandler = inject(ErrorHandlerService);
+  private readonly destroyRef = inject(DestroyRef);
 
-  readonly cards: ConfigurationItem[] = [
-    { title: 'Identity readiness', description: 'Role coverage, inactive accounts, pending invitations, and secure access hygiene.', icon: 'shield', tone: 'green', meta: 'No critical gaps', progress: 92 },
-    { title: 'Ticket operations', description: 'Statuses, priority definitions, category ownership, and workflow routing health.', icon: 'account_tree', tone: 'blue', meta: '4 workflows configured', progress: 78 },
-    { title: 'SLA posture', description: 'Response targets, escalation paths, calendar coverage, and breach risk concentration.', icon: 'timer', tone: 'amber', meta: '3 policies need review', progress: 84 },
-    { title: 'Audit coverage', description: 'Administrative changes, sign-ins, access updates, and compliance evidence.', icon: 'fact_check', tone: 'purple', meta: '1,284 events retained', progress: 96 }
-  ];
+  overview?: AdminOverview;
+  metrics: AdminMetric[] = [];
+  masterLinks: MasterLink[] = [];
+
+  isLoading = true;
+  error: string | null = null;
+
+  constructor() {
+    this.load();
+  }
+
+  load(): void {
+    this.isLoading = true;
+    this.error = null;
+
+    forkJoin({ overview: this.adminApi.getOverview(), sla: this.slaApi.getPerformance() })
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => (this.isLoading = false))
+      )
+      .subscribe({
+        next: ({ overview, sla }) => {
+          this.overview = overview;
+          this.metrics = this.toMetrics(overview, sla);
+          this.masterLinks = this.toMasterLinks(overview);
+        },
+        error: (error: unknown) => (this.error = this.errorHandler.userMessage(error))
+      });
+  }
+
+  private toMetrics(overview: AdminOverview, sla: SlaPerformanceResponse): AdminMetric[] {
+    return [
+      { label: 'Users', value: String(overview.totalUsers), icon: 'group', tone: 'blue', meta: `${overview.activeUsers} active` },
+      { label: 'Tickets', value: String(overview.totalTickets), icon: 'confirmation_number', tone: 'purple', meta: `${overview.activeTickets} not finished` },
+      { label: 'Unassigned', value: String(overview.unassignedTickets), icon: 'person_off', tone: 'amber', meta: 'waiting for an engineer' },
+      { label: 'Overdue', value: String(overview.overdueTickets), icon: 'timer_off', tone: 'red', meta: 'past their due date' },
+      { label: 'SLA met', value: `${sla.compliancePercent}%`, icon: 'verified', tone: 'green', meta: `last ${sla.windowDays} days` }
+    ];
+  }
+
+  private toMasterLinks(overview: AdminOverview): MasterLink[] {
+    return [
+      { label: 'Roles', count: overview.roles, route: '/admin/roles' },
+      { label: 'Departments', count: overview.departments, route: '/admin/departments' },
+      { label: 'Categories', count: overview.categories, route: '/admin/categories' },
+      { label: 'Priorities', count: overview.priorities, route: '/admin/priorities' },
+      { label: 'Statuses', count: overview.statuses, route: '/admin/statuses' }
+    ];
+  }
 }

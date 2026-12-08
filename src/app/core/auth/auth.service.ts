@@ -7,15 +7,13 @@ import { LoginRequestDto, LoginResponseDto } from '../../api/dtos';
 import { StorageService } from '../services/storage.service';
 import { CurrentUser, CurrentUserService } from './current-user.service';
 
+// The claims the API puts in the token (see JwtService.GenerateToken in the backend).
 interface JwtPayload {
   exp?: number;
-  sub?: string;
+  nameid?: string;
   email?: string;
-  unique_name?: string;
   name?: string;
   role?: string | string[];
-  roles?: string | string[];
-  [claim: string]: unknown;
 }
 
 @Injectable({
@@ -55,6 +53,7 @@ export class AuthService {
     }
   }
 
+  // Called once when the app starts (page load or refresh): rebuild the user from the saved token.
   restoreSession(): void {
     const token = this.getToken();
     if (!token || this.isTokenExpired(token)) {
@@ -71,11 +70,12 @@ export class AuthService {
   }
 
   isAuthenticated(): boolean {
-    return this.hasValidToken();
+    const token = this.getToken();
+    return !!token && !this.isTokenExpired(token);
   }
 
   hasRole(allowedRoles: string[]): boolean {
-    const roles = this.currentUserService.snapshot?.roles ?? this.buildUserFromToken(this.getToken() ?? '')?.roles ?? [];
+    const roles = this.currentUserService.snapshot?.roles ?? [];
     return allowedRoles.length === 0 || roles.some((role) => allowedRoles.includes(role));
   }
 
@@ -92,19 +92,13 @@ export class AuthService {
     }
   }
 
-  private hasValidToken(): boolean {
-    const token = this.getToken();
-    return !!token && !this.isTokenExpired(token);
-  }
-
   private persistLogin(response: LoginResponseDto): void {
     this.storage.set(this.tokenKey, response.token);
-    const roles = response.roles ?? (response.role ? [response.role] : undefined);
     this.currentUserService.setUser({
       id: response.userId,
       email: response.email,
       fullName: response.fullName,
-      roles: roles ?? this.buildUserFromToken(response.token).roles
+      roles: [response.role]
     });
     this.authStateSubject.next(true);
   }
@@ -112,12 +106,12 @@ export class AuthService {
   private buildUserFromToken(token: string): CurrentUser {
     try {
       const decoded = jwtDecode<JwtPayload>(token);
-      const roleClaim = decoded.roles ?? decoded.role ?? decoded['http://schemas.microsoft.com/ws/2008/06/identity/claims/role'];
+      const roleClaim = decoded.role;
       return {
-        id: decoded.sub,
+        id: decoded.nameid,
         email: decoded.email,
-        fullName: decoded.name ?? decoded.unique_name,
-        roles: Array.isArray(roleClaim) ? roleClaim.map(String) : roleClaim ? [String(roleClaim)] : []
+        fullName: decoded.name,
+        roles: Array.isArray(roleClaim) ? roleClaim : roleClaim ? [roleClaim] : []
       };
     } catch {
       return { roles: [] };

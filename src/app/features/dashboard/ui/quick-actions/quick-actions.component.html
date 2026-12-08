@@ -1,14 +1,14 @@
-<app-dashboard-card title="Quick actions" eyebrow="Productivity">
+<app-dashboard-card title="Shortcuts" eyebrow="Go to">
   <div class="quick-actions">
-    <button type="button" class="quick-action" *ngFor="let action of actions" [ngClass]="'tone-' + (action.tone || 'neutral')">
+    <a class="quick-action" *ngFor="let action of actions" [routerLink]="action.route" [ngClass]="'tone-' + (action.tone || 'neutral')">
       <span>
-        <mat-icon>{{ action.icon }}</mat-icon>
+        <mat-icon aria-hidden="true">{{ action.icon }}</mat-icon>
       </span>
       <div>
         <strong>{{ action.label }}</strong>
         <small *ngIf="action.meta">{{ action.meta }}</small>
       </div>
-      <mat-icon class="quick-action__arrow">chevron_right</mat-icon>
-    </button>
+      <mat-icon class="quick-action__arrow" aria-hidden="true">chevron_right</mat-icon>
+    </a>
   </div>
 </app-dashboard-card>

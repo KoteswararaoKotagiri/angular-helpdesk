@@ -1,30 +1,68 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, DestroyRef, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { MatSlideToggleModule } from '@angular/material/slide-toggle';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { finalize } from 'rxjs';
+import { AdminApi } from '../../../../api/admin.api';
+import { EmailSettingsView } from '../../../../api/dtos';
+import { ErrorHandlerService } from '../../../../core/services/error-handler.service';
 
-interface NotificationEvent {
-  name: string;
-  description: string;
-  enabled: boolean;
-}
-
+// Shows how email is set up on the server (read from the API) and lets the admin send a test email.
+// The values are changed in the server's appsettings.json, not here; passwords are never shown.
 @Component({
   selector: 'app-settings-page',
   standalone: true,
-  imports: [CommonModule, MatButtonModule, MatIconModule, MatSlideToggleModule],
+  imports: [CommonModule, MatButtonModule, MatIconModule, MatProgressSpinnerModule],
   templateUrl: './settings-page.component.html',
   styleUrl: './settings-page.component.scss'
 })
 export class SettingsPageComponent {
-  // Reflects the server-side EmailSettings model (appsettings.json). Managed via configuration —
-  // there is no self-service settings API, so this view is read-only reference.
-  readonly notificationEvents: NotificationEvent[] = [
-    { name: 'Ticket Created', description: 'Notify the requester when a ticket is created.', enabled: true },
-    { name: 'Ticket Assigned', description: 'Notify the assigned engineer.', enabled: true },
-    { name: 'Ticket Status Changed', description: 'Notify the requester on status updates.', enabled: true },
-    { name: 'Comment Added', description: 'Notify the requester when a comment is added.', enabled: true },
-    { name: 'Ticket Closed', description: 'Notify the requester when a ticket is closed.', enabled: true }
-  ];
+  private readonly adminApi = inject(AdminApi);
+  private readonly errorHandler = inject(ErrorHandlerService);
+  private readonly destroyRef = inject(DestroyRef);
+
+  settings?: EmailSettingsView;
+  isLoading = true;
+  error: string | null = null;
+
+  isSendingTest = false;
+  testMessage = '';
+  testFailed = false;
+
+  constructor() {
+    this.adminApi
+      .getEmailSettings()
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => (this.isLoading = false))
+      )
+      .subscribe({
+        next: (settings) => (this.settings = settings),
+        error: (error: unknown) => (this.error = this.errorHandler.userMessage(error))
+      });
+  }
+
+  sendTest(): void {
+    this.isSendingTest = true;
+    this.testMessage = '';
+
+    this.adminApi
+      .sendTestEmail()
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => (this.isSendingTest = false))
+      )
+      .subscribe({
+        next: (result) => {
+          this.testFailed = false;
+          this.testMessage = result.message;
+        },
+        error: (error: unknown) => {
+          this.testFailed = true;
+          this.testMessage = this.errorHandler.userMessage(error);
+        }
+      });
+  }
 }

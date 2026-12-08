@@ -1,49 +1,37 @@
-<article class="ticket-row" [class.ticket-row--unread]="ticket.unread" [class.ticket-row--selected]="ticket.selected" tabindex="0">
-  <div class="ticket-row__select">
-    <mat-checkbox [checked]="ticket.selected" aria-label="Select ticket"></mat-checkbox>
-  </div>
-
+<a class="ticket-row" [routerLink]="['/tickets', ticket.id]">
   <div class="ticket-row__ticket">
     <div class="ticket-row__title">
-      <span class="ticket-row__id">{{ ticket.id }}</span>
+      <span class="ticket-row__id">{{ ticket.ticketNumber }}</span>
       <strong>{{ ticket.title }}</strong>
-      <span class="unread-dot" *ngIf="ticket.unread" matTooltip="Unread updates"></span>
     </div>
-    <p>{{ ticket.summary }}</p>
+    <p>{{ ticket.description }}</p>
     <div class="ticket-row__meta">
-      <span>{{ ticket.requester }}</span>
-      <span>{{ ticket.created }}</span>
-      <span><mat-icon>chat_bubble</mat-icon>{{ ticket.comments }}</span>
-      <span><mat-icon>attach_file</mat-icon>{{ ticket.attachments }}</span>
+      <span>{{ ticket.requesterName }}</span>
+      <span>{{ ticket.createdAt | date: 'd MMM y, h:mm a' }}</span>
+      <span><mat-icon aria-label="Comments">chat_bubble</mat-icon>{{ ticket.commentCount }}</span>
+      <span><mat-icon aria-label="Files">attach_file</mat-icon>{{ ticket.attachmentCount }}</span>
     </div>
   </div>
 
-  <app-priority-chip [label]="ticket.priority" [tone]="ticket.priorityTone" />
-  <app-status-chip [label]="ticket.status" [tone]="ticket.statusTone" />
+  <app-priority-chip [label]="ticket.priorityName" [color]="ticket.priorityColor" />
+
+  <app-status-chip [label]="ticket.statusName" [color]="ticket.statusColor" />
 
   <div class="ticket-row__person">
-    <span>{{ ticket.assigneeInitials }}</span>
+    <span *ngIf="ticket.assigneeName">{{ assigneeInitials }}</span>
     <div>
-      <strong>{{ ticket.assignee }}</strong>
-      <small>{{ ticket.department }}</small>
+      <strong>{{ ticket.assigneeName || 'Unassigned' }}</strong>
+      <small>{{ ticket.categoryName }}</small>
     </div>
   </div>
 
-  <div class="ticket-row__sla" [ngClass]="'tone-' + ticket.slaTone">
+  <div class="ticket-row__sla" [ngClass]="'tone-' + sla.tone">
     <div>
-      <strong>{{ ticket.slaLabel }}</strong>
-      <small>{{ ticket.updated }}</small>
+      <strong>{{ sla.label }}</strong>
+      <small *ngIf="ticket.dueDate">Due {{ ticket.dueDate | date: 'd MMM, h:mm a' }}</small>
     </div>
-    <mat-progress-bar mode="determinate" [value]="ticket.slaPercent"></mat-progress-bar>
+    <mat-progress-bar *ngIf="ticket.dueDate" mode="determinate" [value]="ticket.slaPercent"></mat-progress-bar>
   </div>
 
-  <div class="ticket-row__activity" [ngClass]="'activity-' + ticket.activity">
-    <span></span>
-    {{ ticket.activity }}
-  </div>
-
-  <div class="ticket-row__actions">
-    <button mat-icon-button type="button" matTooltip="Open details" [routerLink]="detailsRoute"><mat-icon>open_in_new</mat-icon></button>
-    <app-quick-actions-menu />
-  </div>
-</article>
+  <div class="ticket-row__updated">{{ ticket.updatedAt || ticket.createdAt | date: 'd MMM, h:mm a' }}</div>
+</a>

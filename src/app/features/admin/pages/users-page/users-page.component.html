@@ -2,9 +2,12 @@
   <header class="users-page__header">
     <div>
       <h1>User management</h1>
-      <p>Provision users, assign roles and departments, and manage access.</p>
+      <p>Add users, give them a role and a department, and switch accounts on or off.</p>
     </div>
-    <div class="users-page__stat">{{ totalCount }} users</div>
+    <div class="users-page__header-actions">
+      <span class="users-page__stat">{{ totalCount }} users</span>
+      <button mat-flat-button color="primary" type="button" (click)="add()"><mat-icon>person_add</mat-icon>Add user</button>
+    </div>
   </header>
 
   <div class="users-page__filters">

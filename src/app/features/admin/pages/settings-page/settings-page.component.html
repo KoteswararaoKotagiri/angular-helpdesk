@@ -1,66 +1,62 @@
 <section class="settings-page">
   <header class="settings-page__header">
-    <h1>Email notifications</h1>
-    <p>Outbound email configuration and notification event settings.</p>
+    <h1>Email settings</h1>
+    <p>How the server sends email. These values are read from the server; change them in its appsettings.json (EmailSettings) and restart the API.</p>
   </header>
 
-  <div class="notice">
-    <mat-icon>info</mat-icon>
-    <div>
-      <strong>Managed by server configuration</strong>
-      <span>
-        Email provider credentials and toggles are configured on the server (<code>appsettings.json</code> →
-        <code>EmailSettings</code>) and via environment variables. No credentials are stored in the UI.
-      </span>
-    </div>
+  <div class="settings-loading" *ngIf="isLoading"><mat-spinner [diameter]="32"></mat-spinner></div>
+
+  <div class="notice notice--error" role="alert" *ngIf="error && !isLoading">
+    <mat-icon>error_outline</mat-icon>
+    <div><span>{{ error }}</span></div>
   </div>
 
-  <div class="settings-grid">
-    <div class="card">
-      <h2>Provider</h2>
-      <dl class="fields">
-        <div><dt>Provider</dt><dd>SMTP / SendGrid (configurable)</dd></div>
-        <div><dt>Status</dt><dd><em class="badge tone-neutral">Set via <code>EmailSettings:Enabled</code></em></dd></div>
-      </dl>
+  <ng-container *ngIf="settings as email">
+    <div class="notice" [class.notice--off]="!email.enabled">
+      <mat-icon>{{ email.enabled ? 'mark_email_read' : 'mail_lock' }}</mat-icon>
+      <div>
+        <strong>{{ email.enabled ? 'Email is switched on' : 'Email is switched off' }}</strong>
+        <span *ngIf="email.enabled">The server emails people when a ticket is raised, assigned, updated, commented on or closed.</span>
+        <span *ngIf="!email.enabled">No emails are sent. People still see every update on their ticket screens.</span>
+      </div>
     </div>
 
-    <div class="card">
-      <h2>SMTP</h2>
-      <dl class="fields">
-        <div><dt>Host</dt><dd><code>EmailSettings:Smtp:Host</code></dd></div>
-        <div><dt>Port</dt><dd><code>EmailSettings:Smtp:Port</code></dd></div>
-        <div><dt>Username</dt><dd><code>EmailSettings:Smtp:Username</code></dd></div>
-        <div><dt>Password</dt><dd>Secret (env / user-secrets)</dd></div>
-      </dl>
-    </div>
+    <div class="settings-grid">
+      <div class="card">
+        <h2>Sender</h2>
+        <dl class="fields">
+          <div><dt>Provider</dt><dd>{{ email.provider }}</dd></div>
+          <div><dt>From name</dt><dd>{{ email.fromName || 'Not set' }}</dd></div>
+          <div><dt>From email</dt><dd>{{ email.fromEmail || 'Not set' }}</dd></div>
+        </dl>
+      </div>
 
-    <div class="card">
-      <h2>SendGrid</h2>
-      <dl class="fields">
-        <div><dt>API key</dt><dd>Secret (env / user-secrets)</dd></div>
-      </dl>
-    </div>
+      <div class="card">
+        <h2>SMTP</h2>
+        <dl class="fields">
+          <div><dt>Host</dt><dd>{{ email.smtpHost || 'Not set' }}</dd></div>
+          <div><dt>Port</dt><dd>{{ email.smtpPort }}</dd></div>
+          <div><dt>Encryption (SSL)</dt><dd>{{ email.smtpEnableSsl ? 'On' : 'Off' }}</dd></div>
+          <div><dt>User name</dt><dd>{{ email.smtpUsernameSet ? 'Set' : 'Not set' }}</dd></div>
+          <div><dt>Password</dt><dd>{{ email.smtpPasswordSet ? 'Set' : 'Not set' }}</dd></div>
+        </dl>
+      </div>
 
-    <div class="card">
-      <h2>Sender identity</h2>
-      <dl class="fields">
-        <div><dt>From email</dt><dd><code>EmailSettings:FromEmail</code></dd></div>
-        <div><dt>From name</dt><dd><code>EmailSettings:FromName</code></dd></div>
-      </dl>
-    </div>
-  </div>
+      <div class="card">
+        <h2>SendGrid</h2>
+        <dl class="fields">
+          <div><dt>API key</dt><dd>{{ email.sendGridApiKeySet ? 'Set' : 'Not set' }}</dd></div>
+        </dl>
+      </div>
 
-  <div class="card">
-    <h2>Notification events</h2>
-    <p class="muted">Automated emails are sent for the following ticket events when notifications are enabled.</p>
-    <ul class="events">
-      <li *ngFor="let event of notificationEvents">
-        <div class="events__text">
-          <strong>{{ event.name }}</strong>
-          <span>{{ event.description }}</span>
-        </div>
-        <mat-slide-toggle [checked]="event.enabled" disabled></mat-slide-toggle>
-      </li>
-    </ul>
-  </div>
+      <div class="card">
+        <h2>Test</h2>
+        <p class="muted">Sends a test email to your own address.</p>
+        <button mat-flat-button color="primary" type="button" (click)="sendTest()" [disabled]="isSendingTest">
+          <mat-icon>send</mat-icon>{{ isSendingTest ? 'Sending…' : 'Send test email' }}
+        </button>
+        <p class="test-result" role="status" [class.test-result--bad]="testFailed" *ngIf="testMessage">{{ testMessage }}</p>
+      </div>
+    </div>
+  </ng-container>
 </section>

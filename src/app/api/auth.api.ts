@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, catchError, throwError } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { LoginRequestDto, LoginResponseDto } from './dtos';
+import { LoginRequestDto, LoginResponseDto, RegisterRequestDto } from './dtos';
 import { toApiError } from './api-error';
 
 @Injectable({
@@ -19,8 +19,8 @@ export class AuthApi {
     );
   }
 
-  register<TRequest extends object>(request: TRequest): Observable<LoginResponseDto> {
-    return this.http.post<LoginResponseDto>(`${this.baseUrl}/register`, request).pipe(
+  register(request: RegisterRequestDto): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(`${this.baseUrl}/register`, request).pipe(
       catchError((error: unknown) => throwError(() => toApiError(error)))
     );
   }
